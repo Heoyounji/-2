@@ -1,0 +1,526 @@
+/* =============================================================
+   THE FOSSIL ARCHIVE — style.css
+   다크 뮤지엄 아카이브 톤 : 검은 배경 · 흰 초크 화석 · 얇은 그리드
+   색은 철저히 모노크롬(무채색)으로 유지합니다.
+   ============================================================= */
+
+:root {
+  --bg:        #0a0b0d;   /* 전체 배경 (거의 검정) */
+  --bg-2:      #0e0f12;   /* 카드/석판 프레임 */
+  --ink:       #eceff4;   /* 흰 텍스트 */
+  --ink-soft:  #b9bfc9;   /* 보조 텍스트 */
+  --muted:     #6b707a;   /* 흐린 라벨 */
+  --faint:     #3a3e46;   /* 아주 흐린 라인 */
+  --line:      rgba(236,239,244,0.12);  /* 얇은 가이드 라인 */
+  --line-2:    rgba(236,239,244,0.06);  /* 그리드 라인 */
+  --glow:      rgba(206,222,246,0.55);  /* 화석 은은한 빛 (거의 흰색, 네온 아님) */
+
+  --serif:  "Playfair Display", "Times New Roman", Georgia, serif;
+  --serif2: "Cormorant Garamond", Georgia, serif;
+  --sans:   "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:   ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 300;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  letter-spacing: 0.01em;
+}
+
+/* 배경 미세 노이즈 + 비네트로 돌 표면 같은 깊이감 */
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(255,255,255,0.025), transparent 55%),
+    radial-gradient(ellipse at 50% 120%, rgba(0,0,0,0.6), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── 공통 요소 ─────────────────────────────────────────────── */
+
+.stage { position: relative; height: 100%; z-index: 1; }
+
+.screen {
+  position: absolute; inset: 0;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease);
+}
+.screen.is-active { display: flex; opacity: 1; }
+.screen.is-leaving { opacity: 0; }
+
+/* 얇은 그리드 오버레이 (전 화면 공통, 클릭 통과) */
+.grid-overlay {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+  background-size: 64px 64px;
+  z-index: 1;
+}
+/* 화면 안쪽 얇은 테두리(아카이브 포스터 프레임) */
+.screen::after {
+  content: "";
+  position: absolute;
+  inset: 22px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; }
+
+.ro-label {
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── 버튼 ─────────────────────────────────────────────────── */
+
+.btn {
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--ink);
+  padding: 14px 30px;
+  cursor: pointer;
+  transition: background 0.4s var(--ease), color 0.4s var(--ease), letter-spacing 0.4s var(--ease);
+  position: relative;
+}
+.btn:hover { background: var(--ink); color: var(--bg); letter-spacing: 0.30em; }
+.btn:active { transform: translateY(1px); }
+.btn-lg { padding: 17px 46px; font-size: 13px; }
+.btn.ghost { border-color: var(--faint); color: var(--ink-soft); }
+.btn.ghost:hover { border-color: var(--ink); background: transparent; color: var(--ink); }
+
+/* ── 토스트 ───────────────────────────────────────────────── */
+
+.toast {
+  position: fixed;
+  top: 34px; right: 34px;
+  max-width: 320px;
+  padding: 14px 18px;
+  background: rgba(14,15,18,0.92);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  z-index: 50;
+  opacity: 0;
+  transform: translateY(-8px);
+  transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* 하단 크레딧 */
+.site-foot {
+  position: fixed;
+  bottom: 30px; left: 0; right: 0;
+  text-align: center;
+  color: var(--faint);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* =============================================================
+   1) INTRO
+   ============================================================= */
+
+#intro { align-items: center; justify-content: center; }
+
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  opacity: 0.16;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.intro-inner {
+  position: relative;
+  z-index: 3;
+  text-align: center;
+  padding: 0 24px;
+  max-width: 760px;
+}
+.intro-inner .eyebrow { margin-bottom: 34px; }
+
+.display {
+  font-family: var(--serif);
+  font-weight: 900;
+  font-size: clamp(46px, 9vw, 118px);
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  margin-bottom: 26px;
+}
+.tagline {
+  font-family: var(--serif2);
+  font-style: italic;
+  font-size: clamp(18px, 2.4vw, 27px);
+  color: var(--ink-soft);
+  margin-bottom: 46px;
+}
+.cam-note {
+  margin-top: 30px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 440px;
+  margin-left: auto; margin-right: auto;
+  letter-spacing: 0.03em;
+}
+
+.corner-mark {
+  position: absolute;
+  bottom: 40px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--faint);
+  z-index: 3;
+}
+.corner-mark.bl { left: 44px; }
+.corner-mark.br { right: 44px; }
+
+/* =============================================================
+   2) EXCAVATION
+   ============================================================= */
+
+#excavation { flex-direction: column; padding: 46px 46px 40px; }
+
+.exc-top {
+  position: relative; z-index: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.exc-brand { display: flex; flex-direction: column; gap: 8px; }
+.exc-specimen {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1;
+}
+.exc-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.exc-meta .tag {
+  border: 1px solid var(--faint);
+  padding: 5px 11px;
+  color: var(--ink-soft);
+  transition: color 0.3s, border-color 0.3s;
+}
+.exc-meta .tag.live { border-color: var(--ink); color: var(--ink); }
+
+.exc-body {
+  position: relative; z-index: 3;
+  flex: 1;
+  display: flex;
+  gap: 40px;
+  padding-top: 30px;
+  min-height: 0;
+}
+
+/* 석판 프레임 */
+.slab-frame {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.slab {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 10;
+  max-width: 100%;
+  background: #101216;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  cursor: none;               /* 커스텀 브러시 링을 쓰므로 기본 커서 숨김 */
+  box-shadow: inset 0 0 90px rgba(0,0,0,0.7);
+}
+.slab canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+}
+#fossilCanvas { z-index: 1; transition: filter 1.1s var(--ease); }
+#rockCanvas   { z-index: 2; transition: opacity 1.1s var(--ease); }
+#fxCanvas     { z-index: 3; pointer-events: none; }
+
+/* 화석이 은은하게 빛나는 완료 연출 (네온 아님, 차가운 흰빛) */
+#fossilCanvas.glow {
+  filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 26px rgba(206,222,246,0.28)) brightness(1.12);
+  animation: fossilPulse 3.4s var(--ease) infinite;
+}
+@keyframes fossilPulse {
+  0%, 100% { filter: drop-shadow(0 0 8px var(--glow)) drop-shadow(0 0 22px rgba(206,222,246,0.22)) brightness(1.08); }
+  50%      { filter: drop-shadow(0 0 15px var(--glow)) drop-shadow(0 0 40px rgba(206,222,246,0.34)) brightness(1.18); }
+}
+#rockCanvas.cleared { opacity: 0; }
+
+/* 석판 위 얇은 십자 그리드 (발굴 후에도 남아 아카이브 느낌 유지) */
+.slab-grid {
+  position: absolute; inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--line-2) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-2) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mix-blend-mode: screen;
+  opacity: 0.5;
+}
+/* 석판 안쪽 코너 크롭마크 */
+.slab::before, .slab::after {
+  content: "";
+  position: absolute;
+  width: 16px; height: 16px;
+  border: 1px solid var(--line);
+  z-index: 5; pointer-events: none;
+}
+.slab::before { top: 14px; left: 14px; border-right: 0; border-bottom: 0; }
+.slab::after  { bottom: 14px; right: 14px; border-left: 0; border-top: 0; }
+
+.cam-thumb {
+  position: absolute;
+  right: 14px; bottom: 14px;
+  width: 132px; height: 99px;
+  object-fit: cover;
+  transform: scaleX(-1);      /* 거울 모드 */
+  border: 1px solid var(--line);
+  filter: grayscale(1) contrast(1.05) brightness(0.9);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
+  z-index: 6;
+  pointer-events: none;
+}
+.cam-thumb.show { opacity: 0.72; }
+
+.slab-catalog {
+  position: absolute;
+  top: 16px; left: 20px;
+  color: var(--muted);
+  z-index: 6; pointer-events: none;
+}
+.scan-guide {
+  position: absolute;
+  left: 50%; top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--serif2);
+  font-style: italic;
+  font-size: 20px;
+  color: rgba(236,239,244,0.5);
+  letter-spacing: 0.04em;
+  z-index: 6; pointer-events: none;
+  transition: opacity 0.6s var(--ease);
+  text-align: center;
+}
+.scan-guide.hide { opacity: 0; }
+
+/* 데이터 리드아웃 */
+.readouts {
+  width: 244px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  border-left: 1px solid var(--line);
+  padding-left: 30px;
+}
+.ro-progress { display: flex; flex-direction: column; gap: 12px; }
+.ro-big {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 66px;
+  line-height: 0.9;
+  letter-spacing: 0;
+}
+.ro-big i { font-style: normal; font-size: 22px; color: var(--muted); margin-left: 4px; }
+.ro-bar { height: 1px; background: var(--faint); position: relative; }
+.ro-bar i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: var(--ink);
+  transition: width 0.3s linear;
+}
+.ro-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.ro-row .mono { color: var(--ink-soft); text-align: right; }
+.ro-note {
+  margin-top: auto;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.dim-flash {
+  position: absolute; inset: 0;
+  background: #000;
+  opacity: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+.dim-flash.flash { animation: dimFlash 1.6s var(--ease) forwards; }
+@keyframes dimFlash {
+  0%   { opacity: 0; }
+  35%  { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+/* =============================================================
+   3) RESULT
+   ============================================================= */
+
+#result { align-items: center; justify-content: center; padding: 60px; }
+
+.result-inner {
+  position: relative; z-index: 3;
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 60px;
+  align-items: center;
+  max-width: 1180px;
+  width: 100%;
+}
+
+.result-visual {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  border: 1px solid var(--line);
+  background: #101216;
+  box-shadow: inset 0 0 90px rgba(0,0,0,0.7);
+}
+#resultCanvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  filter: drop-shadow(0 0 10px var(--glow)) drop-shadow(0 0 30px rgba(206,222,246,0.25));
+  animation: fossilPulse 3.4s var(--ease) infinite;
+}
+.result-tag {
+  position: absolute;
+  left: 18px; bottom: 16px;
+  color: var(--muted);
+}
+
+.result-label { padding-right: 10px; }
+.result-label .eyebrow { margin-bottom: 20px; }
+.display-s {
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.res-latin {
+  font-family: var(--serif2);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--ink-soft);
+  margin-bottom: 30px;
+}
+.res-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 30px;
+  padding: 24px 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 26px;
+}
+.res-facts div { display: flex; flex-direction: column; gap: 7px; }
+.res-facts b {
+  font-weight: 400;
+  font-size: 15px;
+  color: var(--ink);
+  font-family: var(--serif2);
+}
+.res-desc {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+  margin-bottom: 36px;
+  max-width: 40ch;
+  letter-spacing: 0.01em;
+}
+.result-actions { display: flex; gap: 14px; }
+
+/* =============================================================
+   반응형
+   ============================================================= */
+
+@media (max-width: 900px) {
+  #excavation { padding: 30px 26px 26px; }
+  .exc-body { flex-direction: column; gap: 22px; }
+  .readouts {
+    width: 100%;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 16px 26px;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding-left: 0;
+    padding-top: 20px;
+  }
+  .ro-progress { flex: 1 1 140px; }
+  .ro-big { font-size: 46px; }
+  .ro-row { flex: 1 1 200px; }
+  .ro-note { flex-basis: 100%; margin-top: 4px; }
+
+  .result-inner { grid-template-columns: 1fr; gap: 34px; }
+  .result-visual { max-width: 520px; margin: 0 auto; width: 100%; }
+}
+
+@media (max-width: 560px) {
+  .screen::after { inset: 12px; }
+  .exc-specimen { font-size: 22px; }
+  .site-foot { display: none; }
+  .cam-thumb { width: 96px; height: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #fossilCanvas.glow, #resultCanvas { animation: none; }
+}

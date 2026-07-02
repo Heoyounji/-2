@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Dig Lab — Excavate · Restore · Exhibit</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================================================
+       화면(Screen)은 .is-active 가 붙은 것만 보입니다. 전환은 showScreen().
+       IDs 는 script.js 가 참조하므로 유지합니다.
+  ============================================================ -->
+
+  <!-- 공통 알림 토스트 -->
+  <div id="toast-layer" class="toast-layer"></div>
+
+  <!-- 상단 고정 HUD (통계 + 오디오 토글 + 홈) -->
+  <!-- 업적 달성 팝업 -->
+  <div class="ach-popup" id="ach-popup" hidden>
+    <span class="ach-medal" id="ach-pop-medal">🏅</span>
+    <span class="ach-pop-txt"><b class="ach-pop-title">Achievement</b><span class="ach-pop-name" id="ach-pop-name"></span></span>
+  </div>
+
+  <main class="stage-wrap">
+
+    <!-- ============ 상단 앱바 (헤더) : 콘텐츠를 가리지 않는 흐름 배치 ============ -->
+    <header class="appbar" id="appbar">
+      <span class="appbar-brand" id="home-brand">DINO · DIG · LAB</span>
+      <div class="appbar-right">
+        <!-- GACHA: 헤더의 핵심 버튼 -->
+        <button class="gacha-btn" id="btn-gacha">
+          <span class="gacha-cap" id="gacha-cap" aria-hidden="true">
+            <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="15" fill="#e7e3d2" stroke="#17160f" stroke-width="2.4"/><path d="M5.2,20 a14.8,14.8 0 0 1 29.6,0 Z" fill="#17160f" opacity="0.12"/><line x1="6" y1="20" x2="34" y2="20" stroke="#17160f" stroke-width="2"/><circle cx="20" cy="20" r="3.6" fill="#e7e3d2" stroke="#17160f" stroke-width="2"/></svg>
+          </span>
+          <span class="gacha-txt"><b class="gacha-title">GACHA</b><span class="gacha-sub">Egg Capsule</span></span>
+        </button>
+        <span class="appbar-stats" id="hud-stats">
+          <span class="hud-item">SPECIES <b id="hud-dino">0/15</b></span>
+          <span class="hud-sep">·</span>
+          <span class="hud-item">EGGS <b id="hud-egg">0</b></span>
+        </span>
+        <span class="appbar-ctrls">
+          <button class="hud-btn" id="btn-lab-open" title="Research Lab">LAB</button>
+          <button class="hud-btn" id="btn-bgm" title="Music on/off">MUSIC</button>
+          <button class="hud-btn" id="btn-sfx" title="Sound on/off">SFX</button>
+          <button class="hud-btn" id="btn-home" title="Home">HOME</button>
+        </span>
+      </div>
+    </header>
+
+    <!-- ============ 1) 인트로 (히어로) ============ -->
+    <section id="screen-intro" class="screen is-active">
+      <div class="frame hero">
+        <div class="hero-body">
+          <div class="hero-head">
+            <h1 class="display">
+              <span class="row">DINO</span>
+              <span class="row">DIG</span>
+              <span class="row">LAB</span>
+            </h1>
+            <!-- 선형(outline) 뼈 도형 띠 — JS가 채웁니다 -->
+            <div class="intro-art" id="intro-art"></div>
+          </div>
+
+          <div class="hero-foot">
+            <p class="lead">
+              흙 속에 잠든 표본을 브러시로 쓸어 발굴하고, 흩어진 뼈 조각을
+              뼈대 위에 맞춰 복원하세요. 되살린 공룡은 당신의 박물관에 전시됩니다.
+            </p>
+            <div class="hero-right">
+              <ul class="hero-list">
+                <li>15 Species · 5 Excavation Sites</li>
+                <li>Brush to excavate the slab</li>
+                <li>Drag &amp; snap to restore</li>
+                <li>Collect gems, eggs &amp; rare finds</li>
+              </ul>
+              <div class="hero-actions">
+                <button class="btn btn-primary" id="btn-start">Start Excavation</button>
+                <button class="btn btn-ghost" id="btn-open-dex">Museum <span id="dex-badge" class="dex-badge">0/15</span></button>
+              </div>
+              <p class="hint-line">Click &amp; drag — a hands-on excavation</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 1-b) 박물관(도감) ============ -->
+    <section id="screen-dex" class="screen">
+      <div class="frame dex-poster">
+        <button class="btn btn-ghost dex-back" id="btn-dex-back">← Back</button>
+        <h2 class="dex-title">MUSEUM<span>Dinosaur Collection</span></h2>
+        <p class="dex-progress">Exhibited <b id="dex-count">0</b> / <b id="dex-total">15</b></p>
+        <div class="dex-bar"><i id="dex-bar-fill"></i></div>
+        <div id="dex-complete-msg"></div>
+
+        <!-- 미니게임 허브 안내 + 공통 게임 -->
+        <div class="hub-row">
+          <span class="hub-label">Mini-Game Hub — restore a dinosaur to unlock its game</span>
+          <button class="btn btn-primary" id="btn-memory">Memory Fossil · Play</button>
+        </div>
+
+        <div class="dex-grid" id="dex-grid"></div>
+        <div class="dex-treasures" id="dex-treasures"></div>
+        <p class="dex-hint">전시된 공룡을 클릭하면 그 공룡의 미니게임을 플레이할 수 있어요.</p>
+      </div>
+    </section>
+
+    <!-- ============ 1-c) 연구소 (Egg Lab · Nursery · Achievements) ============ -->
+    <section id="screen-lab" class="screen">
+      <div class="frame dex-poster">
+        <button class="btn btn-ghost dex-back" id="btn-lab-back">← Back</button>
+        <h2 class="dex-title">RESEARCH LAB<span>Egg Capsule · Collection · Achievements</span></h2>
+
+        <div class="lab-grid">
+          <!-- Egg Capsule / GACHA -->
+          <div class="lab-card">
+            <h3 class="lab-h">Egg Capsule</h3>
+            <div class="egg-visual" id="egg-visual"></div>
+            <p class="lab-line">Eggs <b id="lab-egg-count">0</b> &nbsp;·&nbsp; Draw cost <b id="lab-egg-cost">5</b></p>
+            <div class="egg-bar"><i id="egg-bar-fill"></i></div>
+            <button class="btn btn-primary" id="btn-hatch">Open GACHA ✦</button>
+            <p class="lab-hint" id="hatch-msg">공룡알을 모아 캡슐을 뽑고 희귀 공룡을 수집하세요.</p>
+          </div>
+          <!-- GACHA Collection -->
+          <div class="lab-card">
+            <h3 class="lab-h">GACHA Collection <span class="lab-count" id="nursery-count"></span></h3>
+            <div class="nursery-grid" id="nursery-grid"></div>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <h3 class="lab-h lab-ach-h">Achievements <span class="lab-count" id="ach-count"></span></h3>
+        <div class="ach-grid" id="ach-grid"></div>
+
+        <!-- 통계 -->
+        <div class="lab-stats" id="lab-stats"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2) 발굴 화면 ============ -->
+    <section id="screen-dig" class="screen">
+      <header class="topbar">
+        <div class="label-tag" id="dig-site">Site A · Hell Creek</div>
+        <div class="progress-tag">Fragments <b id="dig-count">0</b> / <b id="dig-total">6</b></div>
+      </header>
+
+      <div class="dig-banner" id="dig-banner">
+        <span class="dig-banner-label">Target</span>
+        <b class="dig-banner-name" id="dig-dino-name">Tyrannosaurus</b>
+        <span class="dig-banner-meta" id="dig-dino-meta">Late Cretaceous · Carnivore</span>
+      </div>
+
+      <p class="dig-guide">모래 위를 <b>클릭하거나 문질러</b> 흙을 쓸어내고 묻힌 뼈를 찾아보세요.</p>
+
+      <div class="dig-pit" id="dig-pit"></div>
+
+      <div class="dig-footer">
+        <button class="btn btn-primary" id="btn-to-restore" disabled>Go to Restoration</button>
+      </div>
+    </section>
+
+    <!-- ============ 3) 복원 화면 ============ -->
+    <section id="screen-restore" class="screen">
+      <header class="topbar">
+        <div class="label-tag">Restoration Lab</div>
+        <div class="progress-tag">Placed <b id="place-count">0</b> / <b id="place-total">6</b></div>
+      </header>
+
+      <p class="dig-guide">아래 <b>트레이의 뼈 조각</b>을 위쪽 <b>뼈대 자리</b>(점선)로 드래그해 맞춰 놓으세요. 가까이 가면 착 붙어요.</p>
+
+      <div class="restore-stage" id="restore-stage">
+        <div class="board-label">Assembly Guide</div>
+        <div class="tray-label">Fossil Tray</div>
+        <svg id="stage-svg" viewBox="0 0 320 300" preserveAspectRatio="xMidYMid meet">
+          <!-- 조립판 영역: 발끝까지 넉넉히(y0~232). 아래 트레이는 y240~ -->
+          <clipPath id="board-clip"><rect x="0" y="0" width="320" height="232" rx="10"/></clipPath>
+          <rect class="tray-band" x="6" y="240" width="308" height="52" rx="12"/>
+          <line class="svg-divider" x1="10" y1="240" x2="310" y2="240" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ 4) 완성 화면 ============ -->
+    <section id="screen-complete" class="screen">
+      <div class="frame complete-card">
+        <div class="complete-banner" id="complete-banner">Reconstruction<br />Complete</div>
+        <div class="complete-grid">
+          <div class="dino-reveal" id="dino-reveal"></div>
+          <div class="complete-right">
+            <div class="museum-label">
+              <h2 class="dino-name" id="dino-name">Tyrannosaurus Rex</h2>
+              <div class="dino-meta">
+                <span id="dino-era">Late Cretaceous</span>
+                <span class="dot">·</span>
+                <span id="dino-diet">Carnivore</span>
+              </div>
+              <p class="dino-desc" id="dino-desc"></p>
+            </div>
+            <p class="dex-registered" id="dex-registered">Added to the museum collection.</p>
+            <div class="complete-actions">
+              <button class="btn btn-primary" id="btn-play-game">▶ Play Mini-Game</button>
+              <button class="btn btn-ghost" id="btn-next">Next Fossil</button>
+              <button class="btn btn-ghost" id="btn-view-dex">Museum</button>
+              <button class="btn btn-ghost" id="btn-restart">Restart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ 공룡 상세 모달 (클릭 시) ============ -->
+  <div class="modal" id="dino-modal" hidden>
+    <div class="modal-card frame">
+      <button class="modal-close" id="modal-close" aria-label="close">✕</button>
+      <div class="modal-grid">
+        <div class="modal-left">
+          <div class="modal-art" id="modal-art"></div>
+          <div class="modal-preview" id="modal-preview"></div>
+        </div>
+        <div class="modal-info">
+          <p class="modal-kicker" id="modal-kicker">Specimen</p>
+          <h3 class="modal-name" id="modal-name"></h3>
+          <div class="modal-meta" id="modal-meta"></div>
+          <p class="modal-desc" id="modal-desc"></p>
+          <div class="modal-gamebar">
+            <span class="modal-game-name" id="modal-game-name"></span>
+            <span class="modal-best">Best <b id="modal-best">—</b></span>
+          </div>
+          <button class="btn btn-primary modal-play" id="modal-play">▶ Play Mini-Game</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 미니게임 오버레이 ============ -->
+  <div class="game-overlay" id="game-overlay" hidden>
+    <div class="game-frame frame">
+      <header class="game-top">
+        <span class="game-title" id="game-title"></span>
+        <div class="game-stats">
+          <span>Score <b id="game-score">0</b></span>
+          <span id="game-time-wrap">Time <b id="game-time">–</b></span>
+          <span>Best <b id="game-best">—</b></span>
+        </div>
+        <button class="btn game-close" id="game-home" title="Home">HOME</button>
+        <button class="btn game-close" id="game-close" aria-label="close">✕</button>
+      </header>
+      <div class="game-stage" id="game-stage">
+        <canvas id="game-canvas"></canvas>
+        <div class="game-cards" id="game-cards" hidden></div>
+        <div class="game-countdown" id="game-countdown" hidden></div>
+
+        <!-- 게임 시작 전 안내 화면 -->
+        <div class="game-intro" id="game-intro" hidden>
+          <h3 class="gi-title" id="gi-title"></h3>
+          <div class="gi-rows">
+            <div class="gi-row"><span class="gi-k">Goal</span><span class="gi-v" id="gi-goal"></span></div>
+            <div class="gi-row"><span class="gi-k">Controls</span><span class="gi-v" id="gi-controls"></span></div>
+            <div class="gi-row"><span class="gi-k">Clear</span><span class="gi-v" id="gi-clear"></span></div>
+          </div>
+          <button class="btn btn-primary gi-start" id="gi-start">START</button>
+        </div>
+
+        <div class="game-result" id="game-result" hidden>
+          <h3 id="result-title">Game Over</h3>
+          <p id="result-score"></p>
+          <p class="result-reward" id="result-reward"></p>
+          <div class="result-actions">
+            <button class="btn btn-primary" id="game-again">Play Again</button>
+            <button class="btn" id="game-back">Back</button>
+          </div>
+        </div>
+      </div>
+      <p class="game-controls" id="game-controls"></p>
+    </div>
+  </div>
+
+  <!-- ============ GACHA (Egg Capsule) 오버레이 ============ -->
+  <div class="gacha-overlay" id="gacha-overlay" hidden>
+    <div class="gacha-card frame">
+      <button class="modal-close" id="gacha-close" aria-label="close">✕</button>
+      <h3 class="gacha-modal-title">GACHA<span>Egg Capsule Machine</span></h3>
+      <p class="gacha-cost-line">1회 <b id="gacha-cost">5</b> 공룡알 · 보유 <b id="gacha-have">0</b></p>
+
+      <div class="gacha-stage" id="gacha-stage">
+        <div class="gacha-machine" id="gacha-machine">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="60" cy="60" r="46" fill="#f2c14e" stroke="#7a5a1e" stroke-width="5"/>
+            <path d="M14,60 a46,46 0 0 1 92,0 Z" fill="#fff2cf" opacity="0.55"/>
+            <circle cx="60" cy="60" r="12" fill="#fff" stroke="#7a5a1e" stroke-width="4"/>
+          </svg>
+        </div>
+        <div class="gacha-reveal" id="gacha-reveal" hidden>
+          <div class="gr-art" id="gr-art"></div>
+          <div class="gr-rarity" id="gr-rarity"></div>
+          <div class="gr-name" id="gr-name"></div>
+          <div class="gr-note" id="gr-note"></div>
+        </div>
+      </div>
+
+      <div class="gacha-actions">
+        <button class="btn btn-primary" id="btn-draw">▶ Draw ×1</button>
+        <button class="btn" id="btn-gacha-collection">Collection</button>
+      </div>
+      <p class="gacha-msg" id="gacha-msg">공룡알을 모아 새로운 공룡을 뽑아보세요!</p>
+    </div>
+  </div>
+
+  <footer class="site-foot">Dino Dig Lab · a hands-on excavation experience</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

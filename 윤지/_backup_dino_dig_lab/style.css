@@ -1,0 +1,697 @@
+/* ============================================================
+   Dino Dig Lab — style.css
+   컬러 팔레트: 베이지 / 크림 / 브라운 / 모래색
+   컨셉: 오래된 탐험 노트 + 박물관 전시 라벨 + 종이 질감
+   ============================================================ */
+
+/* ---------- 색상 변수 (여기만 바꾸면 전체 톤이 바뀝니다) ---------- */
+:root {
+  --cream:      #f7efe0;   /* 가장 밝은 크림 배경 */
+  --paper:      #f3e7cf;   /* 종이색 */
+  --sand:       #e3c894;   /* 모래 타일 */
+  --sand-dark:  #c9a568;   /* 파낸 흙 */
+  --beige:      #e9dcc0;
+  --brown:      #7a5a3a;   /* 기본 갈색 라인 */
+  --brown-deep: #5b3f27;   /* 진한 갈색 (제목/텍스트) */
+  --bone:       #f5ecd8;   /* 뼈 채움색 */
+  --accent:     #b5763b;   /* 포인트(버튼) */
+  --accent-2:   #9c5f2c;
+  --shadow:     rgba(91, 63, 39, 0.18);
+}
+
+/* ---------- 기본 리셋 ---------- */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+  font-family: "Georgia", "Times New Roman", serif;
+  color: var(--brown-deep);
+  /* 종이 질감: 부드러운 그라데이션 + 아주 옅은 점 패턴 (이미지 없이) */
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,0.5) 0, transparent 40%),
+    radial-gradient(circle at 80% 0%, rgba(201,165,104,0.25) 0, transparent 45%),
+    radial-gradient(rgba(122,90,58,0.05) 1px, transparent 1px);
+  background-size: auto, auto, 14px 14px;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ---------- 무대(가운데 정렬 컨테이너) ---------- */
+.stage-wrap {
+  width: 100%;
+  max-width: 860px;
+  padding: 24px 18px 8px;
+  flex: 1;
+}
+
+/* ---------- 화면 전환 ---------- */
+.screen { display: none; animation: fadeUp 0.5s ease both; }
+.screen.is-active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- 종이 카드 공통 ---------- */
+.paper {
+  background: var(--paper);
+  border: 2px solid var(--brown);
+  border-radius: 14px;
+  box-shadow: 0 10px 0 -4px var(--sand-dark), 0 16px 30px var(--shadow);
+  position: relative;
+}
+/* 종이 모서리 살짝 접힌 느낌 */
+.paper::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px dashed rgba(122,90,58,0.35);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+/* ============================================================
+   1) 인트로 화면
+   ============================================================ */
+.intro-card {
+  text-align: center;
+  padding: 40px 28px 34px;
+}
+.stamp {
+  display: inline-block;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent-2);
+  border: 1.5px solid var(--accent-2);
+  border-radius: 20px;
+  padding: 4px 14px;
+  transform: rotate(-3deg);
+  margin-bottom: 14px;
+}
+.intro-art { width: 220px; height: 150px; margin: 4px auto 6px; }
+.title {
+  font-size: 52px;
+  letter-spacing: 1px;
+  color: var(--brown-deep);
+  text-shadow: 2px 2px 0 rgba(255,255,255,0.6);
+}
+.subtitle {
+  font-size: 18px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  margin: 6px 0 18px;
+}
+.lead {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--brown);
+  margin-bottom: 26px;
+}
+.hint-line {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--sand-dark);
+  font-style: italic;
+}
+
+/* ---------- 버튼 공통 ---------- */
+.btn {
+  font-family: inherit;
+  font-size: 15px;
+  letter-spacing: 1.5px;
+  font-weight: bold;
+  padding: 13px 26px;
+  border-radius: 30px;
+  cursor: pointer;
+  border: 2px solid var(--brown-deep);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s;
+  user-select: none;
+}
+.btn:active { transform: translateY(2px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff7ea;
+  box-shadow: 0 5px 0 var(--accent-2);
+}
+.btn-primary:hover { background: var(--accent-2); }
+.btn-primary:disabled {
+  background: #d9c9ab;
+  border-color: #b7a583;
+  color: #fbf5e9;
+  box-shadow: 0 5px 0 #b7a583;
+  cursor: not-allowed;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--brown-deep);
+  box-shadow: 0 5px 0 rgba(122,90,58,0.25);
+}
+.btn-ghost:hover { background: rgba(122,90,58,0.08); }
+
+/* ============================================================
+   공통: 상단바 / 라벨
+   ============================================================ */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.label-tag {
+  background: var(--brown-deep);
+  color: var(--cream);
+  font-size: 13px;
+  letter-spacing: 3px;
+  padding: 6px 16px;
+  border-radius: 6px;
+}
+.progress-tag {
+  font-size: 15px;
+  background: var(--beige);
+  border: 1.5px solid var(--brown);
+  border-radius: 20px;
+  padding: 5px 16px;
+}
+.progress-tag b { color: var(--accent-2); font-size: 17px; }
+.progress-icon { margin-right: 4px; }
+
+.dig-guide {
+  text-align: center;
+  font-size: 15px;
+  color: var(--brown);
+  margin: 4px 0 14px;
+}
+
+/* ============================================================
+   2) 발굴 화면 — 모래 타일 격자 (공룡별 테마 색은 JS가 --dig-* 변수로 주입)
+   ============================================================ */
+#screen-dig {
+  /* 테마 기본값 (T-Rex 사막). buildDig()가 공룡마다 덮어씀 */
+  --dig-sand: #e3c894;
+  --dig-sand-dark: #c9a568;
+  --dig-edge: #b89154;
+  --dig-bg: #f7efe0;
+}
+/* 발굴 대상 테마 배너 */
+.dig-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: var(--beige);
+  border: 1.5px solid var(--brown);
+  border-radius: 12px;
+  padding: 8px 16px;
+  margin: 2px 0 10px;
+}
+.dig-banner-label {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #fff7ea;
+  background: var(--accent-2);
+  padding: 3px 10px;
+  border-radius: 12px;
+}
+.dig-banner-name { font-size: 20px; color: var(--brown-deep); letter-spacing: 0.5px; }
+.dig-banner-meta { font-size: 12px; letter-spacing: 1px; color: var(--accent-2); text-transform: uppercase; }
+
+/* 발굴 피트 = 모래를 붓으로 쓸어내는 캔버스 무대 */
+.dig-pit {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background: var(--dig-sand-dark);
+  border-color: var(--dig-edge);
+}
+.dig-pit::after { inset: 6px; z-index: 3; }
+
+/* 모래 밑에 묻힌 뼈/장식 (캔버스 뒤에 깔림) */
+.buried-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.buried-item {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  opacity: 0.9;
+}
+.buried-item svg { width: 100%; height: 100%; display: block; }
+.buried-item.revealed { animation: bonePop 0.45s cubic-bezier(.2,1.4,.5,1) both; }
+.buried-item.is-bone { filter: drop-shadow(1px 2px 2px rgba(91,63,39,0.28)); }
+@keyframes bonePop {
+  0% { transform: translate(-50%,-50%) scale(0.7); }
+  60% { transform: translate(-50%,-50%) scale(1.18); }
+  100% { transform: translate(-50%,-50%) scale(1); }
+}
+
+/* 모래 캔버스 (위에서 붓질로 지움) */
+.sand-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  touch-action: none;
+  cursor: grab;
+}
+.sand-canvas:active { cursor: grabbing; }
+
+.dig-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 16px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dig-footer .btn { font-size: 13px; padding: 11px 20px; }
+
+/* ============================================================
+   3) 복원 퍼즐 화면 — 하나의 SVG 무대(#stage-svg)
+   ============================================================ */
+.restore-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 32 / 25;       /* SVG viewBox 320x250 과 동일 비율 */
+  background:
+    radial-gradient(circle at 50% 42%, rgba(201,165,104,0.16), transparent 62%),
+    var(--paper);
+  overflow: hidden;
+}
+#stage-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;          /* 모바일 드래그 시 스크롤 방지 */
+}
+.svg-divider {
+  stroke: var(--brown);
+  stroke-width: 1.5;
+  opacity: 0.35;
+}
+.tray-band {
+  fill: rgba(122, 90, 58, 0.07);
+  stroke: rgba(122, 90, 58, 0.14);
+  stroke-width: 1;
+}
+.tray-label, .board-label {
+  position: absolute;
+  left: 16px;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--accent-2);
+  z-index: 2;
+}
+.board-label { top: 12px; }
+.tray-label { bottom: 12px; }
+
+/* 뼈대 자리(정답 위치) — 점선 외곽선으로 표시해 겹쳐 보이지 않게 */
+.ghost {
+  opacity: 0.9;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.ghost.filled { opacity: 0; }
+.ghost .ghost-art {
+  fill: rgba(201,165,104,0.10);
+  stroke: #b79b6f;
+  stroke-width: 3;
+  stroke-dasharray: 7 6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+/* 점선 외곽선 안의 세부 획(눈/이빨 등)은 숨겨 깔끔하게 */
+.ghost .ghost-art [fill="#6b5236"] { display: none; }
+
+/* 드래그하는 뼈 조각 */
+.piece { cursor: grab; }
+.piece.dragging { cursor: grabbing; }
+.piece.placed { cursor: default; pointer-events: none; }
+/* 그림자로 입체감 (SVG 필터 대신 drop-shadow) */
+.piece .piece-art {
+  filter: drop-shadow(1.5px 2.5px 1.5px rgba(91,63,39,0.28));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* 안쪽 g에만 애니메이션 → 바깥 g의 위치(transform 속성)와 충돌하지 않음 */
+.piece-art.snap { animation: snapPulse 0.32s ease; }
+.piece-art.shake { animation: shakeArt 0.4s ease; }
+@keyframes snapPulse {
+  0% { transform: scale(1.28); }
+  60% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
+@keyframes shakeArt {
+  0%,100% { transform: rotate(0); }
+  25% { transform: rotate(-7deg); }
+  75% { transform: rotate(7deg); }
+}
+
+/* ============================================================
+   1-b) 인트로 도감 버튼 + 공룡 도감 화면
+   ============================================================ */
+.btn-dex {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-size: 13px;
+}
+.dex-badge {
+  background: var(--accent);
+  color: #fff7ea;
+  border-radius: 20px;
+  padding: 1px 9px;
+  font-size: 12px;
+}
+
+/* 초록 포스터 (1번 이미지 느낌) */
+.dex-poster {
+  position: relative;
+  background: #8cc152;                 /* 잔디 초록 */
+  background-image:
+    radial-gradient(circle at 15% 85%, rgba(255,255,255,0.10), transparent 42%),
+    radial-gradient(circle at 85% 12%, rgba(0,0,0,0.06), transparent 44%);
+  border: 3px solid #6f9a3c;
+  border-radius: 16px;
+  padding: 26px 22px 30px;
+  box-shadow: 0 12px 26px var(--shadow);
+  text-align: center;
+  color: #33471a;
+}
+.dex-back {
+  position: absolute; top: 16px; left: 16px;
+  font-size: 12px; padding: 8px 14px;
+  color: #33471a; box-shadow: 0 4px 0 rgba(51,71,26,0.25);
+}
+.dex-title {
+  font-family: "Arial Black", "Georgia", serif;
+  font-size: 34px;
+  color: #2f4417;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.dex-title span {
+  display: block;
+  font-size: 15px;
+  letter-spacing: 3px;
+  margin-top: 4px;
+  color: #3f5a20;
+}
+.dex-progress { margin: 10px 0 18px; color: #35491b; letter-spacing: 1px; }
+.dex-progress b { color: #2f4417; font-size: 18px; }
+
+.dex-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.dex-card {
+  background: rgba(255,255,255,0.10);
+  border: 2px dashed rgba(47,68,23,0.35);
+  border-radius: 12px;
+  padding: 12px 8px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.dex-card.got { background: rgba(255,255,255,0.16); border-style: solid; border-color: rgba(47,68,23,0.4); }
+.dex-art { width: 100%; height: 120px; }
+.dex-art svg { width: 100%; height: 100%; }
+.dex-art.dim { opacity: 0.5; }
+.dex-name {
+  margin-top: 6px;
+  font-weight: bold;
+  font-size: 15px;
+  color: #2f4417;
+  letter-spacing: 1px;
+}
+.dex-tag { font-size: 12px; font-style: italic; color: #3f5a20; margin-top: 2px; }
+.dex-info { font-size: 11px; letter-spacing: 1px; color: #4a662a; margin-top: 4px; text-transform: uppercase; }
+.dex-hint { margin-top: 18px; font-size: 12px; color: #3f5a20; font-style: italic; }
+
+@media (max-width: 560px) {
+  .dex-grid { grid-template-columns: 1fr; }
+  .dex-art { height: 130px; }
+  .dex-title { font-size: 26px; }
+}
+
+/* ============================================================
+   4) 완성 화면
+   ============================================================ */
+.complete-card { text-align: center; padding: 30px 26px 28px; }
+.dex-registered {
+  margin: 4px 0 2px;
+  font-size: 14px;
+  color: var(--accent-2);
+  font-weight: bold;
+  animation: bannerPop 0.5s ease both;
+}
+.complete-banner {
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: var(--accent-2);
+  font-weight: bold;
+  margin-bottom: 8px;
+  animation: bannerPop 0.6s ease both;
+}
+@keyframes bannerPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.dino-reveal { position: relative; width: 300px; max-width: 82%; height: 210px; margin: 6px auto 12px; }
+/* 공룡이 '살아나는' 등장 효과 */
+.dino-reveal svg { position: relative; z-index: 1; width: 100%; height: 100%; }
+.dino-reveal.play svg { animation: comeAlive 1s ease both, breathe 3.2s ease-in-out 1s infinite; }
+@keyframes comeAlive {
+  0% { opacity: 0; transform: translateY(18px) scale(0.9); }
+  60% { opacity: 1; transform: translateY(-4px) scale(1.03); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes breathe {
+  0%,100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-5px) rotate(-1deg); }
+}
+
+/* 박물관 전시 라벨 */
+.museum-label {
+  background: var(--cream);
+  border: 1.5px solid var(--brown);
+  border-left: 8px solid var(--accent);
+  border-radius: 8px;
+  padding: 16px 20px;
+  max-width: 440px;
+  margin: 0 auto 22px;
+  text-align: left;
+  box-shadow: 0 4px 10px var(--shadow);
+}
+.dino-name { font-size: 26px; color: var(--brown-deep); }
+.dino-meta {
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent-2);
+  margin: 4px 0 10px;
+}
+.dino-meta .dot { margin: 0 6px; }
+.dino-desc { font-size: 15px; line-height: 1.6; color: var(--brown); }
+
+.complete-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.complete-actions .btn { font-size: 13px; padding: 12px 20px; }
+
+/* ============================================================
+   공통 알림 토스트 (Skull Found! / Just a rock...)
+   ============================================================ */
+.toast-layer {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.toast {
+  background: var(--brown-deep);
+  color: var(--cream);
+  border: 2px solid var(--accent);
+  padding: 10px 20px;
+  border-radius: 30px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  box-shadow: 0 6px 16px var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toastIn 0.3s ease both;
+}
+.toast.out { animation: toastOut 0.4s ease forwards; }
+.toast .toast-icon { width: 22px; height: 22px; }
+.toast.muted { background: var(--sand-dark); border-color: var(--brown); font-style: italic; }
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes toastOut {
+  to { opacity: 0; transform: translateY(-14px); }
+}
+
+.site-foot {
+  font-size: 12px;
+  color: var(--sand-dark);
+  letter-spacing: 1px;
+  padding: 14px 0 22px;
+}
+
+/* ============================================================
+   반응형 (작은 화면)
+   ============================================================ */
+@media (max-width: 560px) {
+  .title { font-size: 40px; }
+  /* SVG 무대는 viewBox 기반이라 별도 좌표 조정 없이 그대로 축소됩니다 */
+  .restore-stage { aspect-ratio: 3 / 2; }
+  .complete-banner { font-size: 21px; }
+  .topbar { flex-wrap: wrap; gap: 8px; }
+}
+
+/* ============================================================
+   이펙트: 먼지 · 반짝임 · 스냅 플래시 · 완성 축하
+   ============================================================ */
+.fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.fx { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+
+/* 브러시 먼지 */
+.fx-dust {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgba(255, 250, 235, 0.75);
+  animation: fxDust 0.6s ease-out forwards;
+}
+@keyframes fxDust {
+  from { opacity: 0.8; }
+  to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; }
+}
+
+/* 발견 반짝임 (금빛 별) */
+.fx-spark {
+  width: 14px; height: 14px;
+  background: var(--spark, #f2c14e);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 3px rgba(242, 193, 78, 0.7));
+  animation: fxSpark 0.7s ease-out forwards;
+}
+@keyframes fxSpark {
+  0% { opacity: 0; transform: translate(-50%,-50%) scale(0.2) rotate(0deg); }
+  40% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(60deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)*1.4), calc(-50% + var(--dy)*1.4)) scale(0.3) rotate(120deg); }
+}
+/* 발견 순간 링 */
+.fx-ring {
+  width: 20px; height: 20px; border-radius: 50%;
+  border: 3px solid var(--spark, #f2c14e);
+  animation: fxRing 0.5s ease-out forwards;
+}
+@keyframes fxRing {
+  from { opacity: 0.9; transform: translate(-50%,-50%) scale(0.3); }
+  to { opacity: 0; transform: translate(-50%,-50%) scale(3.2); }
+}
+
+/* 복원 스냅 플래시 (SVG용) */
+.snap-flash { transform-box: fill-box; transform-origin: center; animation: snapFlash 0.5s ease-out forwards; }
+@keyframes snapFlash { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(2.6); } }
+
+/* 완성 축하 — 뒤쪽 빛줄기 + 떠오르는 별 */
+.celebrate { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: visible; }
+.celebrate .rays {
+  position: absolute; left: 50%; top: 36%; width: 340px; height: 340px;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(from 0deg, rgba(242,193,78,0.16) 0deg 8deg, transparent 8deg 20deg);
+  border-radius: 50%;
+  animation: raysSpin 14s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 72%);
+          mask: radial-gradient(circle, transparent 34%, #000 36%, transparent 72%);
+}
+@keyframes raysSpin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.celebrate .cstar {
+  position: absolute; font-size: 18px; opacity: 0;
+  animation: cStar 2.4s ease-out forwards;
+}
+@keyframes cStar {
+  0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-70px) scale(1.1); }
+}
+
+/* ============================================================
+   보물 (보석 · 알) — 발견 토스트 강조
+   ============================================================ */
+.toast.treasure {
+  background: linear-gradient(180deg, #7a5a2e, #5b3f27);
+  border-color: #f2c14e;
+  color: #fff3d6;
+  box-shadow: 0 0 0 2px rgba(242,193,78,0.35), 0 6px 16px var(--shadow);
+}
+
+/* 발굴 배너의 이벤트 칩 */
+.dig-event {
+  display: inline-block;
+  background: #7a4e2c; color: #fff3d6;
+  font-size: 12px; letter-spacing: 1px;
+  padding: 3px 12px; border-radius: 14px; margin-left: 6px;
+  animation: bannerPop 0.5s ease both;
+}
+
+/* ============================================================
+   박물관: 진행 바 · 완성 · 보물 진열
+   ============================================================ */
+.dex-bar {
+  height: 12px; border-radius: 8px;
+  background: rgba(47,68,23,0.18);
+  border: 1.5px solid rgba(47,68,23,0.3);
+  overflow: hidden; margin: 8px auto 6px; max-width: 460px;
+}
+.dex-bar > i { display: block; height: 100%; width: 0; background: #4a662a; border-radius: 8px; transition: width 0.5s ease; }
+.dex-complete {
+  background: #efe0b0; color: #6b4a12; border: 2px solid #c99a3a;
+  border-radius: 12px; padding: 8px 16px; margin: 8px auto 0; max-width: 420px;
+  font-weight: bold; letter-spacing: 1px; animation: bannerPop 0.6s ease both;
+}
+.dex-treasures {
+  display: flex; justify-content: center; gap: 14px; flex-wrap: wrap;
+  margin-top: 16px; padding-top: 14px; border-top: 1.5px dashed rgba(47,68,23,0.3);
+}
+.dex-treasure { display: flex; align-items: center; gap: 6px; color: #35491b; font-size: 14px; }
+.dex-treasure svg { width: 30px; height: 30px; }
+.dex-treasure b { color: #2f4417; font-size: 16px; }
+
+/* ============================================================
+   HUD (상단 고정 수집 현황) + 배경 분위기
+   ============================================================ */
+body {
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,0.5) 0, transparent 45%),
+    radial-gradient(circle at 80% 110%, rgba(122,90,58,0.14) 0, transparent 50%),
+    radial-gradient(rgba(122,90,58,0.05) 1px, transparent 1px);
+  background-size: auto, auto, 16px 16px;
+}
+.hud {
+  position: fixed; top: 12px; right: 14px; z-index: 50;
+  display: flex; gap: 8px; align-items: center;
+  background: rgba(91,63,39,0.92); color: var(--cream);
+  border: 1.5px solid var(--accent);
+  padding: 6px 12px; border-radius: 22px;
+  font-size: 13px; letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px var(--shadow);
+}
+.hud .hud-item { display: flex; align-items: center; gap: 4px; }
+.hud .hud-sep { opacity: 0.4; }

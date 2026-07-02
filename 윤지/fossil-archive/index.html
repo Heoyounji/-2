@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Fossil Archive — Reveal what time has buried</title>
+
+  <!-- ── 타이포그래피 (프레임워크 아님, 순수 CSS 링크) ──────────────
+       제목: Playfair Display (고급 세리프)
+       라틴명/부제: Cormorant Garamond
+       라벨/데이터: Inter + 시스템 모노스페이스
+       * 폰트 로딩 실패 시 style.css 의 폴백 스택으로 자연스럽게 대체됩니다. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!--
+    화면(screen)은 아래 3개 + 짧은 로딩 상태로 구성됩니다.
+    .is-active 클래스가 붙은 섹션만 보이며, 전환은 script.js 의 showScreen() 이 담당합니다.
+      1) intro       : 랜딩
+      2) excavation  : 발굴 체험
+      3) result      : 결과 카드
+  -->
+
+  <!-- 우상단 안내 토스트가 잠깐 뜨는 자리 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="stage">
+
+    <!-- ============ 1) INTRO ============ -->
+    <section id="intro" class="screen is-active">
+      <div class="grid-overlay" aria-hidden="true"></div>
+      <!-- 배경에 크게 깔리는 흐린 공룡 뼈 스케치 -->
+      <canvas id="introCanvas" class="intro-canvas" aria-hidden="true"></canvas>
+
+      <div class="intro-inner">
+        <p class="eyebrow">Interactive Paleontology Archive · Est. MMXXVI</p>
+        <h1 class="display">THE&nbsp;FOSSIL<br />ARCHIVE</h1>
+        <p class="tagline">Reveal what time has buried.</p>
+        <button id="startBtn" class="btn btn-lg">Start Excavation</button>
+        <p class="cam-note">
+          This exhibit reads hand motion through your webcam — move your hand across the slab to brush away the dust.
+          If the camera is unavailable, click and drag works just the same.
+        </p>
+      </div>
+
+      <p class="corner-mark bl">No. 001–003 · Specimens</p>
+      <p class="corner-mark br">Monochrome Series</p>
+    </section>
+
+    <!-- ============ 2) EXCAVATION ============ -->
+    <section id="excavation" class="screen">
+      <div class="grid-overlay" aria-hidden="true"></div>
+
+      <header class="exc-top">
+        <div class="exc-brand">
+          <span class="eyebrow">The Fossil Archive</span>
+          <span class="exc-specimen" id="specName">Tyrannosaurus</span>
+        </div>
+        <div class="exc-meta">
+          <span class="mono" id="specIndex">SPECIMEN 01 / 03</span>
+          <span class="mono tag" id="inputMode">INPUT · MOUSE</span>
+        </div>
+      </header>
+
+      <div class="exc-body">
+        <!-- 발굴 석판 -->
+        <div class="slab-frame">
+          <div class="slab" id="slab">
+            <canvas id="fossilCanvas" aria-hidden="true"></canvas>
+            <canvas id="rockCanvas" aria-hidden="true"></canvas>
+            <canvas id="fxCanvas" aria-hidden="true"></canvas>
+            <div class="slab-grid" aria-hidden="true"></div>
+            <!-- 손 인식용 웹캠 미리보기 (모드가 HAND일 때만 표시) -->
+            <video id="cam" class="cam-thumb" playsinline muted></video>
+            <span class="slab-catalog mono" id="slabCatalog">FA-001</span>
+            <div class="scan-guide" id="scanGuide">Brush away the dust</div>
+          </div>
+        </div>
+
+        <!-- 데이터 리드아웃 (얇은 선 / 모노스페이스) -->
+        <aside class="readouts">
+          <div class="ro-progress">
+            <span class="ro-label">Progress</span>
+            <div class="ro-big mono"><span id="progPct">0</span><i>%</i></div>
+            <div class="ro-bar"><i id="progBar"></i></div>
+          </div>
+          <div class="ro-row"><span class="ro-label">Discovered Fragments</span><span class="mono" id="fragCount">0 / 24</span></div>
+          <div class="ro-row"><span class="ro-label">Fossil Age</span><span class="mono" id="fossilAge">— mya</span></div>
+          <div class="ro-row"><span class="ro-label">Classification</span><span class="mono" id="fossilClass">—</span></div>
+          <div class="ro-row"><span class="ro-label">Excavation Site</span><span class="mono" id="fossilSite">—</span></div>
+          <p class="ro-note" id="readoutNote">Sweep the surface slowly. Let the specimen surface on its own.</p>
+        </aside>
+      </div>
+
+      <!-- 완료 시 화면이 잠깐 어두워지는 연출 레이어 -->
+      <div class="dim-flash" id="dimFlash" aria-hidden="true"></div>
+    </section>
+
+    <!-- ============ 3) RESULT ============ -->
+    <section id="result" class="screen">
+      <div class="grid-overlay" aria-hidden="true"></div>
+
+      <div class="result-inner">
+        <div class="result-visual">
+          <canvas id="resultCanvas" aria-hidden="true"></canvas>
+          <span class="result-tag mono">SPECIMEN COMPLETE</span>
+        </div>
+
+        <div class="result-label">
+          <p class="eyebrow" id="resCat">FA-001</p>
+          <h2 class="display-s" id="resName">Tyrannosaurus</h2>
+          <p class="res-latin" id="resLatin">Tyrannosaurus rex</p>
+
+          <div class="res-facts">
+            <div><span class="ro-label">Era</span><b id="resEra">—</b></div>
+            <div><span class="ro-label">Period</span><b id="resPeriod">—</b></div>
+            <div><span class="ro-label">Diet</span><b id="resDiet">—</b></div>
+            <div><span class="ro-label">Length</span><b id="resLen">—</b></div>
+          </div>
+
+          <p class="res-desc" id="resDesc"></p>
+
+          <div class="result-actions">
+            <button class="btn ghost" id="restartBtn">Restart</button>
+            <button class="btn" id="nextBtn">Next Fossil</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-foot mono">THE FOSSIL ARCHIVE · a hands-on excavation exhibit</footer>
+
+  <!-- ── MediaPipe Hands (CDN) ─────────────────────────────────────
+       async 없이 순서대로 로드해 script.js 실행 전 window.Hands 를 노출합니다.
+       CDN 실패/오프라인이면 window.Hands 가 없으므로 script.js 가 자동으로
+       마우스 발굴 모드로 폴백합니다. -->
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+
+  <script src="script.js"></script>
+</body>
+</html>

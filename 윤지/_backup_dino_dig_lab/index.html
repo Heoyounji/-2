@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dino Dig Lab — Restore Ancient Bones</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ============================================================
+       화면(Screen)은 section 4개로 나뉘고, .is-active 클래스가 붙은
+       화면만 보입니다. 화면 전환은 script.js의 showScreen()이 담당합니다.
+       1) intro   : 인트로
+       2) dig     : 발굴
+       3) restore : 복원 퍼즐
+       4) complete: 완성
+  ============================================================ -->
+
+  <!-- 화면 상단 공통 알림 카드가 뜨는 자리 -->
+  <div id="toast-layer" class="toast-layer"></div>
+
+  <!-- 상단 고정 HUD (수집/보물 현황) -->
+  <div class="hud" id="hud" style="display:none">
+    <span class="hud-item">🦕 <b id="hud-dino">0/15</b></span>
+    <span class="hud-sep">·</span>
+    <span class="hud-item">💎 <b id="hud-treasure">0</b></span>
+  </div>
+
+  <main class="stage-wrap">
+
+    <!-- ============ 1) 인트로 화면 ============ -->
+    <section id="screen-intro" class="screen is-active">
+      <div class="paper intro-card">
+        <div class="stamp">FIELD NOTE · No.001</div>
+
+        <!-- 인트로 배경의 작은 발굴소 일러스트 (인라인 SVG) -->
+        <div class="intro-art" id="intro-art"></div>
+
+        <h1 class="title">Dino Dig Lab</h1>
+        <p class="subtitle">Restore Ancient Bones</p>
+        <p class="lead">
+          모래 속에 잠든 화석을 발굴하고,<br />
+          흩어진 뼈 조각을 맞춰 고대 공룡을 되살려 보세요.
+        </p>
+        <button class="btn btn-primary" id="btn-start">START EXCAVATION</button>
+        <button class="btn btn-ghost btn-dex" id="btn-open-dex">🦕 공룡 도감 <span id="dex-badge" class="dex-badge">0/15</span></button>
+        <p class="hint-line">클릭 &amp; 드래그로 즐기는 발굴 체험</p>
+      </div>
+    </section>
+
+    <!-- ============ 1-b) 공룡 도감 화면 ============ -->
+    <section id="screen-dex" class="screen">
+      <div class="dex-poster">
+        <button class="btn btn-ghost dex-back" id="btn-dex-back">← BACK</button>
+        <h2 class="dex-title">공룡 박물관<span>DINOSAUR MUSEUM</span></h2>
+        <p class="dex-progress">전시 완료 <b id="dex-count">0</b> / <b id="dex-total">15</b></p>
+        <div class="dex-bar"><i id="dex-bar-fill"></i></div>
+        <div id="dex-complete-msg"></div>
+        <!-- 도감 카드들이 JS로 채워집니다 -->
+        <div class="dex-grid" id="dex-grid"></div>
+        <!-- 발굴한 보물 진열대 -->
+        <div class="dex-treasures" id="dex-treasures"></div>
+        <p class="dex-hint">발굴을 완료하면 뼈대가 살아나 박물관에 전시됩니다.</p>
+      </div>
+    </section>
+
+    <!-- ============ 2) 발굴 화면 ============ -->
+    <section id="screen-dig" class="screen">
+      <header class="topbar">
+        <div class="label-tag" id="dig-site">SITE A · HELL CREEK</div>
+        <div class="progress-tag">
+          <span class="progress-icon">🦴</span>
+          발굴한 화석 <b id="dig-count">0</b> / <b id="dig-total">6</b>
+        </div>
+      </header>
+
+      <!-- 발굴 대상 테마 배너 -->
+      <div class="dig-banner" id="dig-banner">
+        <span class="dig-banner-label">발굴 대상</span>
+        <b class="dig-banner-name" id="dig-dino-name">Tyrannosaurus</b>
+        <span class="dig-banner-meta" id="dig-dino-meta">Late Cretaceous · Carnivore</span>
+      </div>
+
+      <p class="dig-guide">모래 위를 <b>클릭하거나 문질러</b> 흙을 쓸어내고 묻힌 뼈를 찾아보세요.</p>
+
+      <!-- 발굴 피트(모래 캔버스)가 JS로 채워집니다 -->
+      <div class="dig-pit paper" id="dig-pit"></div>
+
+      <div class="dig-footer">
+        <button class="btn btn-ghost" id="btn-reveal-all" title="시연용: 남은 화석을 모두 드러냅니다">브러시 전체 (시연용)</button>
+        <button class="btn btn-primary" id="btn-to-restore" disabled>GO TO RESTORATION</button>
+      </div>
+    </section>
+
+    <!-- ============ 3) 복원 퍼즐 화면 ============ -->
+    <section id="screen-restore" class="screen">
+      <header class="topbar">
+        <div class="label-tag">RESTORATION LAB</div>
+        <div class="progress-tag">
+          맞춘 조각 <b id="place-count">0</b> / <b id="place-total">6</b>
+        </div>
+      </header>
+
+      <p class="dig-guide">아래 <b>트레이의 뼈 조각</b>을 위쪽 <b>뼈대 자리</b>(점선)로 드래그해 맞춰 놓으세요. 가까이 가면 착 붙어요.</p>
+
+      <!-- stage: 위쪽 = 뼈대 조립판, 아래쪽 = 뼈 조각 트레이 -->
+      <div class="restore-stage paper" id="restore-stage">
+        <div class="board-label">ASSEMBLY GUIDE</div>
+        <div class="tray-label">FOSSIL TRAY</div>
+        <svg id="stage-svg" viewBox="0 0 320 250" preserveAspectRatio="xMidYMid meet">
+          <!-- 조립판 영역 (뼈대 가이드가 이 안에만 들어오도록) -->
+          <clipPath id="board-clip"><rect x="4" y="30" width="312" height="168" rx="10"/></clipPath>
+          <!-- 아래쪽 트레이 선반 (은은한 띠) -->
+          <rect class="tray-band" x="6" y="204" width="308" height="42" rx="12"/>
+          <line class="svg-divider" x1="10" y1="204" x2="310" y2="204" />
+          <!-- 뼈대 자리(ghost)와 뼈 조각(piece)은 JS로 채워집니다 -->
+        </svg>
+      </div>
+    </section>
+
+    <!-- ============ 4) 완성 화면 ============ -->
+    <section id="screen-complete" class="screen">
+      <div class="paper complete-card">
+        <div class="complete-banner" id="complete-banner">RECONSTRUCTION COMPLETE!</div>
+
+        <!-- 살아나는 공룡 일러스트가 들어갈 자리 -->
+        <div class="dino-reveal" id="dino-reveal"></div>
+
+        <!-- 박물관 전시 라벨 스타일 정보 카드 -->
+        <div class="museum-label">
+          <h2 class="dino-name" id="dino-name">Tyrannosaurus Rex</h2>
+          <div class="dino-meta">
+            <span id="dino-era">Late Cretaceous</span>
+            <span class="dot">·</span>
+            <span id="dino-diet">Carnivore</span>
+          </div>
+          <p class="dino-desc" id="dino-desc"></p>
+        </div>
+
+        <p class="dex-registered" id="dex-registered">🦕 공룡 도감에 등록되었습니다!</p>
+
+        <div class="complete-actions">
+          <button class="btn btn-ghost" id="btn-restart">RESTART</button>
+          <button class="btn btn-ghost" id="btn-view-dex">공룡 도감</button>
+          <button class="btn btn-primary" id="btn-next">NEXT FOSSIL</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-foot">Dino Dig Lab · a hands-on excavation experience</footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

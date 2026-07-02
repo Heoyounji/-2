@@ -1,0 +1,657 @@
+/* ============================================================
+   Dino Dig Lab — style.css  ·  EDITORIAL REDESIGN
+   스위스/에디토리얼 톤 : 크림 배경 · 굵은 블랙 초대형 타이포
+   · 두꺼운 프레임 · 선형(outline) 도형 · 모노 대문자 라벨
+   색은 크림 + 블랙 모노크롬으로 통일.
+   ============================================================ */
+
+:root {
+  --paper:   #e7e3d2;   /* 크림 배경 */
+  --paper-2: #ded9c4;   /* 살짝 어두운 패널 */
+  --sand:    #cbc4ad;   /* 발굴 모래(위층) */
+  --sand-2:  #b7af95;   /* 파낸 흙 얼룩 */
+  --ink:     #17160f;   /* 잉크(검정) */
+  --ink-2:   #4e4a3b;   /* 보조 텍스트 */
+  --muted:   #8b8670;   /* 흐린 라벨 */
+  --line:    #17160f;   /* 프레임 라인 */
+  --hair:    rgba(23,22,15,0.16); /* 얇은 구분선 */
+
+  --display: "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* 공통 타이포 유틸 */
+.mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; }
+
+/* ---------- 무대(콘텐츠 컨테이너) ----------
+   표준 컨테이너 폭 1200~1440px · 배경(body)은 뷰포트 전체(최대 FHD 1920 기준)를 채우고
+   콘텐츠는 1440px 안에서 가운데 정렬됩니다. */
+.stage-wrap {
+  width: 100%;
+  max-width: 1440px;
+  padding: 16px clamp(24px, 4vw, 60px) 40px;
+  flex: 1;
+}
+/* 게임 화면에서는 상단 고정 HUD 만큼 여백 확보 */
+body.playing .stage-wrap { padding-top: 52px; }
+
+/* 화면 전환 */
+.screen { display: none; animation: fade 0.5s var(--ease) both; }
+.screen.is-active { display: block; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- 프레임(에디토리얼 굵은 테두리 패널) ---------- */
+.frame {
+  border: 2.5px solid var(--line);
+  border-radius: 18px;
+  background: var(--paper);
+  position: relative;
+}
+
+/* ---------- 상단 네비게이션 ---------- */
+.nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 26px;
+  border-bottom: 2.5px solid var(--line);
+}
+.nav .brand { font-family: var(--mono); font-size: 12px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 700; }
+.nav-links { display: flex; gap: 22px; }
+.nav-links a {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--ink-2); text-decoration: none; cursor: pointer; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--ink); }
+.nav .mark {
+  width: 30px; height: 30px; border: 2px solid var(--ink); border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 900;
+}
+
+/* ---------- 버튼 (핀 아웃라인 → hover 반전) ---------- */
+.btn {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 30px;
+  padding: 13px 26px;
+  cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), letter-spacing 0.25s var(--ease);
+}
+.btn:hover { background: var(--ink); color: var(--paper); letter-spacing: 0.2em; }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--ink); color: var(--paper); }
+.btn-primary:hover { background: var(--paper); color: var(--ink); }
+.btn:disabled { border-color: var(--hair); color: var(--muted); background: transparent; cursor: not-allowed; letter-spacing: 0.16em; }
+.btn-ghost { border-color: var(--ink); }
+
+/* ============================================================
+   1) 인트로 (히어로)
+   ============================================================ */
+.hero { padding: 0; overflow: hidden; }
+.hero-body { padding: 30px 36px 26px; }
+.hero-head { position: relative; }
+.display {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  line-height: 0.82;
+  letter-spacing: -0.02em;
+  font-size: clamp(46px, 9.2vw, 128px);
+  color: var(--ink);
+}
+.display .row { display: block; }
+/* 타이틀 아래 선형 도형 띠 */
+.intro-art { margin: 16px 0 0; height: clamp(56px, 6.6vw, 90px); }
+.intro-art svg { height: 100%; width: auto; display: block; }
+
+.hero-foot {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 30px;
+  align-items: end;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 2px solid var(--hair);
+}
+.lead { font-size: 15px; line-height: 1.6; color: var(--ink-2); max-width: 42ch; }
+.hero-right { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; }
+.hero-list { list-style: none; display: grid; gap: 0; width: 100%; }
+.hero-list li { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); border-top: 1px solid var(--hair); padding: 8px 0; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.dex-badge { border: 1.5px solid currentColor; border-radius: 20px; padding: 0 8px; margin-left: 8px; font-size: 11px; }
+.hint-line { margin-top: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+
+/* ============================================================
+   공통: 섹션 헤더(발굴/복원 상단)
+   ============================================================ */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 4px;
+  border-bottom: 2.5px solid var(--line);
+  margin-bottom: 18px;
+}
+.label-tag {
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase;
+  font-weight: 700; color: var(--ink);
+}
+.progress-tag { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); }
+.progress-tag b { color: var(--ink); }
+.progress-icon { display: none; }
+
+.dig-guide { font-size: 13px; color: var(--ink-2); margin: 0 0 16px; letter-spacing: 0.01em; }
+.dig-guide b { color: var(--ink); }
+
+/* ============================================================
+   2) 발굴 화면
+   ============================================================ */
+#screen-dig { --dig-sand: var(--sand); --dig-sand-dark: var(--sand-2); }
+
+.dig-banner {
+  display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap;
+  border: 2px solid var(--line); border-radius: 12px;
+  padding: 12px 18px; margin-bottom: 14px;
+}
+.dig-banner-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 3px 10px; border-radius: 12px; }
+.dig-banner-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 24px; letter-spacing: -0.01em; }
+.dig-banner-meta { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.dig-event { margin-left: auto; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 4px 12px; border-radius: 12px; animation: fade 0.5s var(--ease) both; }
+
+/* 발굴 피트 = 캔버스 슬래브 */
+.dig-pit {
+  position: relative;
+  aspect-ratio: 20 / 9;
+  border: 2.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper);
+  overflow: hidden;
+}
+.buried-layer { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.buried-item { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.buried-item svg { width: 100%; height: 100%; display: block; }
+.buried-item.revealed { animation: bonePop 0.45s var(--ease) both; }
+@keyframes bonePop { 0% { transform: translate(-50%,-50%) scale(0.7); } 60% { transform: translate(-50%,-50%) scale(1.16); } 100% { transform: translate(-50%,-50%) scale(1); } }
+
+.sand-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; touch-action: none; cursor: grab; }
+.sand-canvas:active { cursor: grabbing; }
+
+.dig-footer { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.dig-footer .btn { font-size: 11px; padding: 11px 20px; }
+
+/* ============================================================
+   3) 복원 화면 (SVG 무대)
+   ============================================================ */
+.restore-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 10;
+  border: 2.5px solid var(--line); border-radius: 14px;
+  background: var(--paper); overflow: hidden;
+}
+#stage-svg { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+.svg-divider { stroke: var(--line); stroke-width: 1.5; opacity: 0.3; }
+.tray-band { fill: var(--paper-2); stroke: var(--hair); stroke-width: 1; }
+.tray-label, .board-label { position: absolute; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); z-index: 2; }
+.board-label { top: 12px; left: 16px; }
+.tray-label { bottom: 12px; left: 16px; }
+
+.ghost { opacity: 0.85; pointer-events: none; transition: opacity 0.25s; }
+.ghost.filled { opacity: 0; }
+.ghost .ghost-art { fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-dasharray: 6 6; stroke-linejoin: round; stroke-linecap: round; }
+.ghost .ghost-art [fill="#6b5236"] { display: none; }
+
+.piece { cursor: grab; }
+.piece.dragging { cursor: grabbing; }
+.piece.placed { cursor: default; pointer-events: none; }
+.piece .piece-art { filter: drop-shadow(1px 2px 0 rgba(23,22,15,0.18)); transform-box: fill-box; transform-origin: center; }
+.piece-art.snap { animation: snapPulse 0.32s var(--ease); }
+.piece-art.shake { animation: shakeArt 0.4s ease; }
+@keyframes snapPulse { 0% { transform: scale(1.26); } 60% { transform: scale(0.95); } 100% { transform: scale(1); } }
+@keyframes shakeArt { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+.snap-flash { transform-box: fill-box; transform-origin: center; animation: snapFlash 0.5s ease-out forwards; }
+@keyframes snapFlash { from { opacity: 0.9; transform: scale(0.4); } to { opacity: 0; transform: scale(2.6); } }
+
+/* ============================================================
+   4) 완성 화면
+   ============================================================ */
+.complete-card { padding: 34px 40px 34px; }
+.complete-banner {
+  font-family: var(--display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(30px, 6vw, 66px); line-height: 0.9; letter-spacing: -0.02em;
+  animation: fade 0.5s var(--ease) both;
+}
+.complete-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; align-items: center; margin-top: 24px; }
+.dino-reveal { position: relative; width: 100%; height: 250px; }
+.dino-reveal svg { position: relative; z-index: 1; width: 100%; height: 100%; }
+.dino-reveal.play svg { animation: comeAlive 0.9s var(--ease) both, breathe 3.4s ease-in-out 1s infinite; }
+@keyframes comeAlive { 0% { opacity: 0; transform: translateY(16px) scale(0.92); } 60% { opacity: 1; transform: translateY(-4px) scale(1.02); } 100% { transform: none; } }
+@keyframes breathe { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+.museum-label { border-left: 3px solid var(--ink); padding: 6px 0 6px 20px; }
+.dino-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(24px, 3.4vw, 42px); line-height: 0.95; letter-spacing: -0.01em; }
+.dino-meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); margin: 10px 0 12px; }
+.dino-meta .dot { margin: 0 8px; }
+.dino-desc { font-size: 14px; line-height: 1.6; color: var(--ink-2); max-width: 46ch; }
+.dex-registered { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink); margin: 16px 0 4px; }
+.complete-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+
+/* 완성 축하: 빛줄기 + 별 (모노) */
+.celebrate { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.celebrate .rays {
+  position: absolute; left: 50%; top: 44%; width: 320px; height: 320px; transform: translate(-50%,-50%);
+  background: repeating-conic-gradient(from 0deg, rgba(23,22,15,0.08) 0deg 7deg, transparent 7deg 20deg);
+  border-radius: 50%; animation: raysSpin 16s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 38%, transparent 74%);
+          mask: radial-gradient(circle, transparent 36%, #000 38%, transparent 74%);
+}
+@keyframes raysSpin { to { transform: translate(-50%,-50%) rotate(360deg); } }
+.celebrate .cstar { position: absolute; font-size: 15px; color: var(--ink); opacity: 0; animation: cStar 2.4s ease-out forwards; }
+@keyframes cStar { 0% { opacity: 0; transform: translateY(10px) scale(0.5); } 20% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-70px) scale(1.05); } }
+
+/* ============================================================
+   5) 박물관(도감)  — "TESTS" 형태의 넘버링 프레임 카드 그리드
+   ============================================================ */
+.dex-poster { padding: 34px 40px 40px; }
+.dex-back { position: static; margin-bottom: 22px; font-size: 11px; padding: 9px 16px; }
+.dex-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 8vw, 92px); line-height: 0.86; letter-spacing: -0.02em; }
+.dex-title span { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: 0.3em; margin-top: 8px; color: var(--muted); }
+.dex-progress { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); margin: 16px 0 8px; }
+.dex-progress b { color: var(--ink); }
+.dex-bar { height: 8px; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 6px; max-width: 520px; }
+.dex-bar > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.5s var(--ease); }
+.dex-complete { border: 2px solid var(--ink); border-radius: 10px; padding: 10px 16px; margin-top: 10px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; display: inline-block; }
+
+.dex-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 26px; border-top: 2px solid var(--line); border-left: 2px solid var(--line); counter-reset: dex; }
+.dex-card {
+  counter-increment: dex;
+  position: relative;
+  border-right: 2px solid var(--line); border-bottom: 2px solid var(--line);
+  padding: 16px 14px 18px;
+  display: flex; flex-direction: column; align-items: stretch;
+  min-height: 210px;
+}
+.dex-card::before { content: counter(dex, decimal-leading-zero); font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ink); }
+.dex-card.locked { color: var(--muted); }
+.dex-card.locked::before { color: var(--muted); }
+.dex-art { flex: 1; display: grid; place-items: center; padding: 8px 0; }
+.dex-art svg { width: 100%; height: 110px; }
+.dex-art.dim { opacity: 0.4; }
+.dex-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 15px; letter-spacing: -0.01em; line-height: 1; }
+.dex-tag { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: var(--ink-2); margin-top: 5px; }
+.dex-info { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.dex-treasures { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--hair); }
+.dex-treasure { display: flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; color: var(--ink-2); }
+.dex-treasure svg { width: 30px; height: 30px; }
+.dex-treasure b { color: var(--ink); font-size: 15px; }
+.dex-hint { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 20px; }
+
+/* ============================================================
+   HUD (상단 고정)
+   ============================================================ */
+.hud {
+  /* 넓은 화면에서는 콘텐츠 컨테이너(최대 1440) 오른쪽 가장자리에 정렬 */
+  position: fixed; top: 14px; right: max(20px, calc(50vw - 696px)); z-index: 60;
+  display: flex; gap: 10px; align-items: center;
+  background: var(--ink); color: var(--paper);
+  border-radius: 22px; padding: 7px 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.hud .hud-sep { opacity: 0.5; }
+
+/* ============================================================
+   토스트 (모노 라벨풍)
+   ============================================================ */
+.toast-layer { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast {
+  background: var(--ink); color: var(--paper);
+  border-radius: 8px; padding: 10px 18px;
+  font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px;
+  animation: toastIn 0.3s var(--ease) both;
+  box-shadow: 0 6px 18px rgba(23,22,15,0.2);
+}
+.toast.out { animation: toastOut 0.4s ease forwards; }
+.toast .toast-icon { width: 22px; height: 22px; }
+.toast.muted { background: var(--paper-2); color: var(--ink-2); box-shadow: none; border: 1.5px solid var(--hair); }
+.toast.treasure { background: var(--paper); color: var(--ink); border: 2px solid var(--ink); }
+@keyframes toastIn { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: none; } }
+@keyframes toastOut { to { opacity: 0; transform: translateY(-12px); } }
+
+/* ============================================================
+   이펙트 파티클 (모노)
+   ============================================================ */
+.fx-layer { position: absolute; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+.fx { position: absolute; transform: translate(-50%,-50%); pointer-events: none; }
+.fx-dust { width: 9px; height: 9px; border-radius: 50%; background: rgba(23,22,15,0.35); animation: fxDust 0.6s ease-out forwards; }
+@keyframes fxDust { from { opacity: 0.7; } to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; } }
+.fx-spark { width: 13px; height: 13px; background: var(--ink); clip-path: polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%); animation: fxSpark 0.7s ease-out forwards; }
+@keyframes fxSpark { 0% { opacity: 0; transform: translate(-50%,-50%) scale(0.2) rotate(0); } 40% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(60deg); } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)*1.4), calc(-50% + var(--dy)*1.4)) scale(0.3) rotate(120deg); } }
+.fx-ring { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--ink); animation: fxRing 0.5s ease-out forwards; }
+@keyframes fxRing { from { opacity: 0.8; transform: translate(-50%,-50%) scale(0.3); } to { opacity: 0; transform: translate(-50%,-50%) scale(3); } }
+
+/* ---------- 푸터 ---------- */
+.site-foot { font-family: var(--mono); font-size: 10px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--muted); padding: 18px 0 26px; }
+
+/* ============================================================
+   반응형
+   ============================================================ */
+@media (max-width: 720px) {
+  .stage-wrap { padding: 14px 16px 30px; }
+  .nav-links { display: none; }
+  .hero-body { padding: 26px 22px; }
+  .hero-foot { grid-template-columns: 1fr; gap: 22px; }
+  .complete-grid { grid-template-columns: 1fr; gap: 20px; }
+  .dex-grid { grid-template-columns: repeat(2, 1fr); }
+  .restore-stage { aspect-ratio: 1 / 1; }
+}
+@media (max-width: 440px) {
+  .dex-grid { grid-template-columns: 1fr; }
+}
+
+/* ============================================================
+   미니게임 허브 · 상세 모달 · 게임 오버레이 (에디토리얼 모노)
+   ============================================================ */
+.hub-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  border: 2px solid var(--line); border-radius: 12px;
+  padding: 12px 18px; margin: 18px 0 6px;
+}
+.hub-label { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+
+/* 도감 카드: 전시된(got) 카드는 클릭 가능 */
+.dex-card.got { cursor: pointer; transition: background 0.2s; }
+.dex-card.got:hover { background: var(--paper-2); }
+.dex-card .dex-play { margin-top: 8px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink); border: 1.5px solid var(--ink); border-radius: 14px; padding: 3px 10px; align-self: flex-start; }
+
+/* 공통 모달 */
+.modal { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; padding: 20px;
+  background: rgba(23,22,15,0.55); animation: fade 0.25s var(--ease) both; }
+.modal[hidden] { display: none; }
+.modal-card { width: min(840px, 94vw); max-height: 92vh; overflow: auto; background: var(--paper); padding: 26px 28px; position: relative; }
+.modal-close, .game-close { border: 2px solid var(--ink); background: var(--paper); border-radius: 50%; width: 34px; height: 34px; font-size: 14px; cursor: pointer; padding: 0; letter-spacing: 0; }
+.modal-close { position: absolute; top: 16px; right: 16px; }
+.modal-close:hover, .game-close:hover { background: var(--ink); color: var(--paper); letter-spacing: 0; }
+.modal-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 26px; align-items: center; }
+.modal-art { width: 100%; height: 200px; }
+.modal-art svg { width: 100%; height: 100%; }
+.modal-preview { border-top: 1.5px dashed var(--hair); margin-top: 10px; padding-top: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.modal-kicker { font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+.modal-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(24px, 3vw, 36px); line-height: 0.96; letter-spacing: -0.01em; margin-top: 6px; }
+.modal-meta { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); margin: 8px 0 12px; }
+.modal-desc { font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.modal-gamebar { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 2px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 16px 0 14px; }
+.modal-game-name { font-family: var(--mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.modal-best { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); }
+.modal-best b { color: var(--ink); }
+.modal-play { width: 100%; }
+
+/* 게임 오버레이 */
+.game-overlay { position: fixed; inset: 0; z-index: 210; display: grid; place-items: center; padding: 18px;
+  background: rgba(23,22,15,0.6); animation: fade 0.25s var(--ease) both; }
+.game-overlay[hidden] { display: none; }
+.game-frame { width: min(1040px, 94vw); background: var(--paper); padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.game-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; border-bottom: 2.5px solid var(--line); }
+.game-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 18px; letter-spacing: -0.01em; }
+.game-stats { display: flex; gap: 16px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin-left: auto; }
+.game-stats b { color: var(--ink); }
+.game-close { width: 30px; height: 30px; }
+
+.game-stage { position: relative; width: 100%; aspect-ratio: 16 / 9; background: var(--paper); }
+#game-canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; }
+
+/* 메모리 카드 */
+.game-cards { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; padding: 16px; }
+.game-cards[hidden] { display: none; }
+.mcard { position: relative; border-radius: 10px; cursor: pointer; perspective: 600px; }
+.mcard-inner { position: absolute; inset: 0; transition: transform 0.4s var(--ease); transform-style: preserve-3d; }
+.mcard.flipped .mcard-inner, .mcard.matched .mcard-inner { transform: rotateY(180deg); }
+.mcard-face { position: absolute; inset: 0; backface-visibility: hidden; border: 2px solid var(--ink); border-radius: 10px; display: grid; place-items: center; background: var(--paper); }
+.mcard-back { background: var(--ink); color: var(--paper); font-family: var(--display); font-weight: 900; font-size: 22px; }
+.mcard-front { transform: rotateY(180deg); }
+.mcard-front svg { width: 74%; height: 74%; }
+.mcard.matched .mcard-front { border-style: dashed; opacity: 0.55; }
+
+.game-countdown { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 90px; color: var(--ink); background: rgba(231,227,210,0.7); }
+.game-countdown[hidden] { display: none; }
+
+.game-result { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; background: rgba(231,227,210,0.94); animation: fade 0.3s var(--ease) both; }
+.game-result[hidden] { display: none; }
+.game-result h3 { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 40px; letter-spacing: -0.01em; }
+.game-result p { font-family: var(--mono); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 12px 0 20px; }
+.game-result p b { color: var(--ink); }
+.result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.game-controls { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); text-align: center; padding: 12px 16px; border-top: 1.5px solid var(--hair); }
+
+@media (max-width: 640px) {
+  .modal-grid { grid-template-columns: 1fr; gap: 16px; }
+  .game-stats { gap: 10px; font-size: 11px; }
+  .game-title { font-size: 15px; }
+}
+
+/* ============================================================
+   HUD 확장 (통계 + 오디오/홈 버튼) · 업적 팝업 · 연구소 · 게임 안내 · 날씨
+   ============================================================ */
+.hud { flex-wrap: wrap; gap: 8px; padding: 6px 10px; }
+.hud-stats { display: flex; align-items: center; gap: 8px; }
+.hud-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--paper); background: transparent; border: 1.4px solid rgba(231,227,210,0.55);
+  border-radius: 14px; padding: 3px 9px; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+.hud-btn:hover { background: var(--paper); color: var(--ink); }
+.hud-btn.off { opacity: 0.4; text-decoration: line-through; }
+
+/* 업적 팝업 */
+.ach-popup {
+  position: fixed; top: 66px; left: 50%; transform: translateX(-50%) translateY(-14px);
+  z-index: 300; display: flex; align-items: center; gap: 12px;
+  background: var(--ink); color: var(--paper); border: 2px solid #c99a3a; border-radius: 12px;
+  padding: 12px 20px; opacity: 0; pointer-events: none;
+  box-shadow: 0 8px 22px rgba(23,22,15,0.3);
+}
+.ach-popup.show { animation: achPop 3s var(--ease) forwards; }
+@keyframes achPop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+  12% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-14px); }
+}
+.ach-medal { font-size: 26px; }
+.ach-pop-txt { display: flex; flex-direction: column; }
+.ach-pop-title { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #e2c37a; }
+.ach-pop-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 15px; }
+
+/* 연구소 레이아웃 */
+.lab-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 22px; margin-top: 24px; }
+.lab-card { border: 2px solid var(--line); border-radius: 12px; padding: 18px; }
+.lab-h { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 20px; letter-spacing: -0.01em; margin-bottom: 12px; }
+.lab-h.lab-ach-h { margin-top: 28px; }
+.lab-count { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--ink-2); }
+.egg-visual { height: 110px; display: grid; place-items: center; }
+.egg-visual svg { height: 100%; }
+.egg-visual.hatching svg { animation: eggShake 0.5s ease-in-out 4; }
+@keyframes eggShake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+.lab-line { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); margin: 10px 0 8px; }
+.lab-line b { color: var(--ink); }
+.egg-bar { height: 8px; border: 2px solid var(--line); border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.egg-bar > i { display: block; height: 100%; width: 0; background: var(--ink); transition: width 0.4s var(--ease); }
+.lab-hint { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; color: var(--muted); margin-top: 10px; }
+.nursery-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.nursery-item { border: 2px solid var(--line); border-radius: 10px; aspect-ratio: 1/1; display: grid; place-items: center; padding: 6px; }
+.nursery-item.empty { border-style: dashed; opacity: 0.4; }
+.nursery-item svg { width: 100%; height: 100%; }
+.nursery-item.special { border-color: #c99a3a; box-shadow: inset 0 0 0 1px #c99a3a; }
+
+.ach-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.ach-item { display: flex; align-items: center; gap: 10px; border: 2px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.ach-item.locked { opacity: 0.4; border-style: dashed; }
+.ach-item .ach-ico { font-size: 22px; }
+.ach-item .ach-name { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+.ach-item .ach-desc { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.lab-stats { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 22px; padding-top: 16px; border-top: 2px solid var(--hair); font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+.lab-stats b { color: var(--ink); }
+
+/* 게임 시작 안내 화면 */
+.game-intro { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; text-align: center; gap: 6px; padding: 24px; background: rgba(231,227,210,0.96); }
+.game-intro[hidden] { display: none; }
+.gi-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: clamp(24px, 4vw, 40px); letter-spacing: -0.01em; margin-bottom: 8px; }
+.gi-rows { display: grid; gap: 8px; max-width: 460px; margin: 0 auto 18px; text-align: left; }
+.gi-row { display: grid; grid-template-columns: 80px 1fr; gap: 12px; align-items: baseline; border-top: 1px solid var(--hair); padding-top: 8px; }
+.gi-k { font-family: var(--mono); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.gi-v { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.gi-start { justify-self: center; padding: 14px 40px; }
+.result-reward { font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6a20; margin-top: -8px; margin-bottom: 16px; }
+
+/* 발굴 날씨 효과 (dig-pit 위 오버레이) */
+.weather-fx { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.dig-pit.wx-night { filter: brightness(0.82) contrast(1.05); }
+.dig-pit.wx-night .weather-fx { background: radial-gradient(circle at 50% 30%, rgba(40,44,70,0.12), rgba(20,22,40,0.28)); }
+.dig-pit.wx-rain .weather-fx { background: linear-gradient(rgba(60,80,110,0.06), rgba(60,80,110,0.10)); }
+.dig-pit.wx-rain .weather-fx::before {
+  content: ""; position: absolute; inset: -20%;
+  background-image: repeating-linear-gradient(76deg, rgba(90,110,140,0.18) 0 1px, transparent 1px 7px);
+  animation: rainMove 0.5s linear infinite;
+}
+@keyframes rainMove { to { transform: translateY(28px); } }
+.dig-pit.wx-sandstorm .weather-fx { background: linear-gradient(rgba(180,150,90,0.10), rgba(150,120,70,0.16)); }
+.dig-pit.wx-sandstorm .weather-fx::before {
+  content: ""; position: absolute; inset: -30%;
+  background: radial-gradient(circle, rgba(160,130,80,0.14) 0 3px, transparent 4px) 0 0/22px 22px;
+  animation: sandMove 2.2s linear infinite;
+}
+@keyframes sandMove { to { transform: translateX(-44px); } }
+.weather-chip { margin-left: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper); background: var(--ink); padding: 4px 10px; border-radius: 12px; }
+.depth-chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-2); border: 1.5px solid var(--hair); padding: 3px 9px; border-radius: 12px; }
+
+@media (max-width: 720px) {
+  .lab-grid { grid-template-columns: 1fr; }
+  .ach-grid { grid-template-columns: 1fr; }
+  .nursery-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ============================================================
+   상단 앱바(헤더) · GACHA 버튼 · GACHA 오버레이 · 희귀도
+   ============================================================ */
+body.playing .stage-wrap { padding-top: 16px; }   /* 고정 HUD 제거 → 여백 원복 */
+
+.appbar {
+  position: sticky; top: 0; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 10px 2px; margin-bottom: 14px;
+  background: var(--paper); border-bottom: 2.5px solid var(--line);
+}
+.appbar-brand { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: 0.22em; text-transform: uppercase; cursor: pointer; }
+.appbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.appbar-stats { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); }
+.appbar-stats b { color: var(--ink); }
+.appbar-ctrls { display: flex; gap: 6px; }
+.hud-btn {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--ink); background: transparent; border: 1.5px solid var(--ink);
+  border-radius: 14px; padding: 5px 11px; cursor: pointer; transition: background 0.2s, color 0.2s, opacity 0.2s;
+}
+.hud-btn:hover { background: var(--ink); color: var(--paper); }
+.hud-btn.off { opacity: 0.35; text-decoration: line-through; }
+
+/* GACHA 버튼 (헤더 핵심 CTA — 사이트 톤에 맞춘 솔리드 잉크) */
+.gacha-btn {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--ink); border: 2px solid var(--ink); border-radius: 30px;
+  padding: 4px 15px 4px 5px; cursor: pointer;
+  transition: box-shadow 0.2s, transform 0.1s;
+}
+.gacha-btn:hover { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+.gacha-btn:active { transform: translateY(1px); }
+.gacha-cap { width: 30px; height: 30px; display: block; }
+.gacha-cap svg { width: 100%; height: 100%; }
+.gacha-btn:hover .gacha-cap, .gacha-btn.shake .gacha-cap { animation: capShake 0.5s ease; }
+@keyframes capShake { 0%,100% { transform: rotate(0); } 20% { transform: rotate(-16deg); } 60% { transform: rotate(14deg); } }
+.gacha-txt { display: flex; flex-direction: column; line-height: 1.05; text-align: left; }
+.gacha-title { font-family: var(--display); font-weight: 900; font-size: 14px; color: var(--paper); letter-spacing: 0.05em; }
+.gacha-sub { font-family: var(--mono); font-size: 8px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(231,227,210,0.62); }
+
+/* GACHA 오버레이 */
+.gacha-overlay { position: fixed; inset: 0; z-index: 220; display: grid; place-items: center; padding: 20px; background: rgba(23,22,15,0.6); animation: fade 0.25s var(--ease) both; }
+.gacha-overlay[hidden] { display: none; }
+.gacha-card { width: min(560px, 94vw); background: var(--paper); padding: 24px 28px 22px; text-align: center; position: relative; }
+.gacha-modal-title { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 34px; letter-spacing: -0.01em; }
+.gacha-modal-title span { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: 0.28em; color: var(--muted); margin-top: 4px; }
+.gacha-cost-line { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); margin: 10px 0 16px; }
+.gacha-cost-line b { color: var(--ink); }
+.gacha-stage { height: 240px; display: grid; place-items: center; border: 2px solid var(--line); border-radius: 14px; margin-bottom: 16px; position: relative; overflow: hidden; transition: box-shadow 0.3s, background 0.3s; }
+.gacha-machine { width: 150px; }
+.gacha-machine svg { width: 100%; }
+.gacha-machine.rolling { animation: capShake 0.34s ease-in-out 5; }
+.gacha-reveal { position: absolute; inset: 0; display: grid; place-content: center; gap: 4px; padding: 10px; }
+.gacha-reveal[hidden] { display: none; }
+.gr-art { width: 230px; height: 150px; margin: 0 auto; }
+.gr-art svg { width: 100%; height: 100%; }
+.gr-rarity { font-family: var(--mono); font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; font-weight: 700; }
+.gr-name { font-family: var(--display); font-weight: 900; text-transform: uppercase; font-size: 24px; line-height: 1; }
+.gr-note { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 2px; }
+.gacha-actions { display: flex; gap: 10px; justify-content: center; }
+.gacha-msg { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 12px; letter-spacing: 0.04em; }
+
+/* 희귀도 컬러 + 연출 */
+.rarity-common { color: #8b8670; }
+.rarity-rare { color: #4f7ba6; }
+.rarity-epic { color: #9159c0; }
+.rarity-legendary { color: #c69214; }
+.gacha-stage.st-rare { box-shadow: inset 0 0 0 3px #4f7ba6; background: radial-gradient(circle, rgba(79,123,166,0.10), transparent 70%); }
+.gacha-stage.st-epic { box-shadow: inset 0 0 0 3px #9159c0; background: radial-gradient(circle, rgba(145,89,192,0.12), transparent 70%); }
+.gacha-stage.st-legendary { box-shadow: inset 0 0 0 4px #c69214; background: radial-gradient(circle at 50% 42%, rgba(212,160,23,0.20), transparent 66%); }
+.gacha-reveal.rev-common { animation: revealIn 0.4s var(--ease) both; }
+.gacha-reveal.rev-rare { animation: revealIn 0.5s var(--ease) both; }
+.gacha-reveal.rev-epic { animation: revealPop 0.6s var(--ease) both; }
+.gacha-reveal.rev-legendary { animation: revealLegend 0.9s var(--ease) both; }
+@keyframes revealIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes revealPop { 0% { opacity: 0; transform: scale(0.7); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes revealLegend { 0% { opacity: 0; transform: scale(0.5) rotate(-6deg); } 55% { opacity: 1; transform: scale(1.14) rotate(3deg); } 100% { transform: scale(1) rotate(0); } }
+.gacha-stage.st-legendary::after { content: ""; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg, rgba(212,160,23,0.14) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(circle, transparent 40%, #000 42%, transparent 78%); mask: radial-gradient(circle, transparent 40%, #000 42%, transparent 78%); animation: raysSpin 12s linear infinite; pointer-events: none; }
+
+/* 컬렉션/너서리 카드 희귀도 프레임 */
+.dex-card.rar-rare, .nursery-item.rar-rare { border-color: #4f7ba6; }
+.dex-card.rar-epic, .nursery-item.rar-epic { border-color: #9159c0; }
+.dex-card.rar-legendary, .nursery-item.rar-legendary { border-color: #c69214; box-shadow: inset 0 0 0 1px #c69214; }
+.dex-rar { font-family: var(--mono); font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase; margin-top: 3px; font-weight: 700; }
+.dex-locked-meta { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--muted); text-transform: uppercase; margin-top: 3px; }
+
+/* GACHA 컬렉션 · 도감 카드 메타 (닌텐도풍) */
+.dex-meta { display: flex; flex-direction: column; gap: 1px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.04em; color: var(--muted); text-transform: uppercase; margin-top: 4px; line-height: 1.35; }
+.nursery-item { flex-direction: column; gap: 2px; position: relative; overflow: hidden; }
+.nursery-item svg { width: 100%; height: auto; max-height: 64px; }
+.ni-name { font-family: var(--mono); font-size: 8px; letter-spacing: 0.03em; text-transform: uppercase; text-align: center; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.nursery-item.empty { font-family: var(--mono); font-size: 20px; color: var(--muted); }
+.nursery-item.empty .ni-name { color: var(--muted); }
+.nursery-item.rar-legendary .ni-name { color: #c69214; }
+
+/* 가챠 발굴 대기(캡슐 뽑았지만 아직 미발굴) */
+.nursery-item.queued { border-style: dashed; position: relative; }
+.nursery-item.queued svg { opacity: 0.5; filter: grayscale(0.3); }
+.nursery-item.queued .ni-name { color: var(--accent, #8f74a6); font-weight: 700; }
+.nursery-item.queued::after { content: "⛏"; position: absolute; top: 4px; right: 5px; font-size: 11px; opacity: 0.75; }
